@@ -1,0 +1,73 @@
+# ---- Secrets and local configuration (never commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+local_settings.py
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+*.egg
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Tests and coverage ----
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Django ----
+db.sqlite3
+db.sqlite3-journal
+/media/
+/staticfiles/
+/static_root/
+*.log
+logs/
+
+# ---- Celery ----
+celerybeat-schedule
+celerybeat-schedule.*
+celerybeat.pid
+
+# ---- Uploaded or generated files ----
+schema.yml
+uploads/
+exports/
+*.xlsx
+*.csv
+!docs/**/*.csv
+!tests/fixtures/**
+
+# ---- Docker volumes ----
+.docker-data/
+pgdata/
+
+# ---- Editors and OS ----
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

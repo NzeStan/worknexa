@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      # Tests run as an ordinary role so row-level security is really exercised.
+      DATABASE_URL: postgres://worknexa:worknexa@localhost:5432/worknexa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Create the non-superuser application role
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -c \
+            "CREATE ROLE worknexa LOGIN PASSWORD 'worknexa' CREATEDB;"
+          PGPASSWORD=postgres psql -h localhost -U postgres -c \
+            "CREATE DATABASE worknexa OWNER worknexa;"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py migrate
+      - run: python manage.py check --database default
+      - run: python manage.py spectacular --validate --file schema.yml
+      - run: pytest --cov --cov-report=term-missing:skip-covered --cov-fail-under=80
